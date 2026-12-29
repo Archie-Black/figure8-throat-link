@@ -1,0 +1,49 @@
+cff-version: 1.2.0
+message: "If you use this paper or its accompanying code, please cite it as below."
+title: "The Figure-8 Throat Link: A Noise-Cancelling Entanglement-Assisted Topology for Zero-Added-Latency Cislunar Quantum Networks"
+version: 1.0.0
+date-released: 2026-12-28
+authors:
+  - family-names: Robitaille
+    given-names: John
+    alias: Dark Horse
+    affiliation: Independent Researcher
+url: "https://osv01d.org/figure8-throat-link/"
+repository-code: "https://github.com/Archie-Black/figure8-throat-link"
+license:
+  - CC-BY-4.0
+  - MIT
+keywords:
+  - Lean 4
+  - cislunar communications
+  - quantum networks
+  - figure-8 topology
+  - noise cancellation
+  - low-latency networking
+abstract: >-
+  Cislunar communications over the mean Earth–Moon distance (d = 384,400.0 km) face an irreducible
+  vacuum one-way light-time floor of d/c = 1.282220 s, yet conventional protocol stacks commonly
+  inflate end-to-end delivery latency to several times d/c through round-trip handshakes, automatic
+  repeat request (ARQ) retransmissions, buffering, and suboptimal routing. This paper presents and
+  analyzes the Figure-8 Throat Link, a noise-cancelling, entanglement-assisted link topology
+  originated by the author. Scope and limitations stated up front: the Figure-8 Throat Link is a
+  mathematical, formally verified, and deterministically simulated architectural model, not a
+  demonstrated physical device. Total latency cannot be shorter than the light-travel time, L_tot ≥
+  d/c, with c = 299,792.458 km/s. Endpoint “nested throat spheres” are treated as a phenomenological
+  decoherence-shielding model, and references to ER = EPR and traversable wormholes serve solely as
+  conceptual motivation. In the model, each half of a pre-shared entangled pair resides in a counter-
+  circulating lobe of a figure-8 topology so that uniform common-mode phase noise cancels identically
+  while differential signal doubles, generalizing the twisted-pair and gradiometer principle
+  (originally motivated by crossed ignition-wire transient cancellation). Higher-order weighted
+  chains—specifically (+1, −2, +1) and (+1, −1, −1, +1)—cancel both uniform fields and linear spatial
+  gradients identically. The central crossing acts as an entanglement-swapping repeater node whose
+  mutual coupling κ(θ, Δz) = |cos θ| / (1 + (Δz/d₀)²) vanishes at θ = 90° and is further suppressed by
+  vertical separation Δz > 0. A twist angle φ acts as a calibrated 2φ phase dial under the
+  teleportation law |ψ_out⟩ = σ_m R_z(2φ) |ψ_in⟩, recovered via σ_m† and R_z(−2φ̂) using two classical
+  Bell-measurement bits; under twist calibration error ε = φ̂ − φ, state fidelity follows F(ε) =
+  cos²(ε) (reproduced numerically to |ΔF| ≤ 4.44 × 10⁻¹⁶). All 15 core protocol, algebraic,
+  gradiometer, and relativistic-bound invariants are machine-checked in pure-Init Lean 4 with zero
+  sorry and standard axioms only. Under a six-term added-latency decomposition (L_add = L_tot − d/c),
+  the model reduces Earth–Moon one-way latency from a conventional silica-equivalent reference of
+  5.087228 s (L_add = 3.805008 s, stretch 3.968×)—and a vacuum conventional reference of 4.389549 s
+  (3.423×)—to 1.282420 s (L_add = 0.200 ms, stretch 1.000156×).

@@ -1,0 +1,503 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[top=0.74in, bottom=0.76in, left=0.80in, right=0.80in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{multicol}
+\usepackage[colorlinks=true,linkcolor=nasablue,citecolor=nasablue,urlcolor=nasablue]{hyperref}
+\usepackage{caption}
+
+% NASA / AIAA Palette
+\definecolor{nasablue}{RGB}{11,61,145}
+\definecolor{nasared}{RGB}{192,57,43}
+\definecolor{slate}{RGB}{65,75,90}
+\definecolor{codebg}{RGB}{248,249,251}
+\definecolor{rulegray}{RGB}{190,198,210}
+
+% Section formatting (NASA TM / AIAA crisp style)
+\titleformat{\section}{\large\bfseries\color{nasablue}}{\thesection.}{0.55em}{}[\vspace{-0.35em}\rule{\textwidth}{0.5pt}]
+\titleformat{\subsection}{\normalsize\bfseries\color{slate}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{0.90em}{0.40em}
+\titlespacing*{\subsection}{0pt}{0.60em}{0.25em}
+
+% Caption formatting
+\captionsetup{font=small,labelfont={bf,color=nasablue},margin=0.2cm}
+\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+
+% Running headers and footers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{slate}TECHNICAL MEMORANDUM \textbar\ FIGURE-8 THROAT LINK MODEL}
+\fancyhead[R]{\footnotesize\color{slate}J. Robitaille (Dark Horse)}
+\fancyfoot[C]{\footnotesize\color{slate}Page \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Theorem environments
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+% Lean 4 listings configuration with UTF-8 literate mappings
+\lstdefinelanguage{Lean4}{
+  morekeywords={namespace,end,inductive,where,deriving,def,structure,theorem,by,have,cases,with,simp,only,rcases,unfold,split,dsimp,omega,exact,induction,rw,if,then,else,decide,absurd},
+  sensitive=true,
+  morecomment=[l]{--},
+  morecomment=[s]{/-}{-/},
+  morestring=[b]",
+}
+\lstset{
+  language=Lean4,
+  basicstyle=\ttfamily\fontsize{5.4}{6.3}\selectfont,
+  keywordstyle=\bfseries\color{nasablue},
+  commentstyle=\itshape\color{slate},
+  backgroundcolor=\color{codebg},
+  frame=tb,
+  rulecolor=\color{rulegray},
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=flexible,
+  keepspaces=true,
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\tiny\color{slate},
+  numbersep=5pt,
+  xleftmargin=12pt,
+  framexleftmargin=10pt,
+  literate=
+    {→}{{$\to$}}1
+    {∈}{{$\in$}}1
+    {∉}{{$\notin$}}1
+    {∀}{{$\forall$}}1
+    {∧}{{$\land$}}1
+    {≤}{{$\le$}}1
+    {¬}{{$\lnot$}}1
+    {×}{{$\times$}}1
+    {↔}{{$\leftrightarrow$}}1
+    {·}{{$\cdot$}}1
+    {⟨}{{$\langle$}}1
+    {⟩}{{$\rangle$}}1
+    {←}{{$\leftarrow$}}1
+    {—}{{---}}1
+}
+
+\begin{document}
+\thispagestyle{plain}
+
+% ============================================================
+% FORMAL NASA TM / AIAA TITLE BLOCK
+% ============================================================
+\noindent\rule{\textwidth}{1.5pt}
+\vspace{0.3em}
+\begin{center}
+  {\footnotesize\bfseries\color{nasablue} TECHNICAL MEMORANDUM \quad$\cdot$\quad CONCEPTUAL ARCHITECTURE, SIMULATION, AND FORMAL VERIFICATION}\\[0.55em]
+  {\Large\bfseries The Figure-8 Throat Link: A Noise-Cancelling Entanglement-Assisted Topology for Zero-Added-Latency Cislunar Quantum Networks}\\[0.75em]
+  {\normalsize\bfseries John Robitaille (Dark Horse)}\\[0.2em]
+  {\small\color{slate} Independent Researcher \quad$\cdot$\quad December 28, 2026}
+\end{center}
+\vspace{0.15em}
+\noindent\rule{\textwidth}{0.8pt}
+
+% ============================================================
+% ABSTRACT (WITH CLEAR LIMITATIONS UP FRONT)
+% ============================================================
+\vspace{0.5em}
+\noindent{\small\bfseries\color{nasablue} ABSTRACT}\\[0.25em]
+{\small
+Cislunar communications over the mean Earth--Moon distance ($d = 384{,}400.0\text{ km}$) face an irreducible vacuum one-way light-time floor of $d/c = 1.282220\text{ s}$, yet conventional protocol stacks commonly inflate end-to-end delivery latency to several times $d/c$ through round-trip handshakes, automatic repeat request (ARQ) retransmissions, buffering, and suboptimal routing. This paper presents and analyzes the \emph{Figure-8 Throat Link}, a noise-cancelling, entanglement-assisted link topology originated by the author. \textbf{Scope and limitations stated up front:} the Figure-8 Throat Link is a mathematical, formally verified, and deterministically simulated architectural \emph{model}, not a demonstrated physical device. Total latency cannot be shorter than the light-travel time, $L_{\mathrm{tot}} \ge d/c$, with $c = 299{,}792.458\text{ km/s}$. Endpoint ``nested throat spheres'' are treated as a phenomenological decoherence-shielding model, and references to $\mathrm{ER}=\mathrm{EPR}$ and traversable wormholes serve solely as conceptual motivation.
+
+In the model, each half of a pre-shared entangled pair resides in a counter-circulating lobe of a figure-8 topology so that uniform common-mode phase noise cancels identically while differential signal doubles, generalizing the twisted-pair and gradiometer principle (originally motivated by crossed ignition-wire transient cancellation). Higher-order weighted chains---specifically $(+1,-2,+1)$ and $(+1,-1,-1,+1)$---cancel both uniform fields and linear spatial gradients identically. The central crossing acts as an entanglement-swapping repeater node whose mutual coupling $\kappa(\theta,\Delta z)=|\cos\theta|/(1+(\Delta z/d_0)^2)$ vanishes at $\theta = 90^\circ$ and is further suppressed by vertical separation $\Delta z > 0$. A twist angle $\phi$ acts as a calibrated $2\phi$ phase dial under the teleportation law $|\psi_{\mathrm{out}}\rangle = \sigma_m R_z(2\phi)|\psi_{\mathrm{in}}\rangle$, recovered via $\sigma_m^\dagger$ and $R_z(-2\hat{\phi})$ using two classical Bell-measurement bits; under twist calibration error $\varepsilon = \hat{\phi}-\phi$, state fidelity follows $F(\varepsilon) = \cos^2(\varepsilon)$ (reproduced numerically to $|\Delta F| \le 4.44\times 10^{-16}$). All 15 core protocol, algebraic, gradiometer, and relativistic-bound invariants are machine-checked in pure-\texttt{Init} Lean~4 with zero \texttt{sorry} and standard axioms only. Under a six-term added-latency decomposition ($L_{\mathrm{add}} = L_{\mathrm{tot}} - d/c$), the model reduces Earth--Moon one-way latency from a conventional silica-equivalent reference of $5.087228\text{ s}$ ($L_{\mathrm{add}} = 3.805008\text{ s}$, stretch $3.968\times$)---and a vacuum conventional reference of $4.389549\text{ s}$ ($3.423\times$)---to $1.282420\text{ s}$ ($L_{\mathrm{add}} = 0.200\text{ ms}$, stretch $1.000156\times$).
+}
+
+\vspace{0.5em}
+\noindent\rule{\textwidth}{0.5pt}
+
+% ============================================================
+% NOMENCLATURE TABLE
+% ============================================================
+\vspace{0.4em}
+\noindent{\small\bfseries\color{nasablue} NOMENCLATURE}
+\vspace{0.25em}
+
+\noindent\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.13\textwidth} >{\raggedright\arraybackslash}p{0.34\textwidth} @{\hspace{0.04\textwidth}} >{\raggedright\arraybackslash}p{0.14\textwidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Symbol} & \textbf{Definition (Units)} & \textbf{Symbol} & \textbf{Definition (Units)} \\
+\midrule
+$c$ & Vacuum speed of light, $299{,}792.458\text{ km/s}$ & $\sigma_m$ & Pauli recovery operator $\in\{I,X,Y,Z\}$ (2 classical bits) \\
+$d,\; d_{\mathrm{eff}}$ & Direct and effective link path length ($\text{km}$) & $\delta_{\mathrm{cm}},\; s$ & Common-mode phase noise; differential signal (arb.) \\
+$d/c$ & Relativistic one-way light-time floor ($\text{s}$) & $B_0,\; g,\; \Delta x$ & Uniform field, linear gradient, lobe spacing (arb.) \\
+$n$ & Nested throat sphere shield layer count (--) & $\varepsilon_A$ & Fractional lobe-area imbalance (--) \\
+$T_0,\; M$ & Base coherence time ($0.05\text{ s}$); layer multiplier ($2.5$) & $\theta,\; \Delta z,\; d_0$ & Crossing angle ($\text{deg}$), vertical offset, ref.\ scale \\
+$T_{\mathrm{coh}}(n)$ & Phenomenological coherence time $T_0 M^n$ ($\text{s}$) & $\kappa(\theta,\Delta z)$ & Normalized crossing mutual coupling (--) \\
+$P_{\mathrm{surv}}(t)$ & Memory survival probability $\exp(-t/T_{\mathrm{coh}})$ (--) & $t_h,\; t_r$ & Handshake and ARQ retransmission overheads ($\text{s}$) \\
+$\phi,\; \hat{\phi}$ & Link twist angle and receiver estimate ($\text{rad}$) & $t_q,\; t_p$ & Crossing queuing and local processing overheads ($\text{s}$) \\
+$\varepsilon$ & Twist calibration error $\hat{\phi}-\phi$ ($\text{rad}$) & $t_m,\; t_s$ & Medium slowdown and path-stretch overheads ($\text{s}$) \\
+$F(\varepsilon)$ & Pure-state teleportation fidelity $|\langle\psi_{\mathrm{in}}|\psi_{\mathrm{rec}}\rangle|^2$ (--) & $L_{\mathrm{add}}, L_{\mathrm{tot}}, S$ & Added latency ($\text{s}$), total latency ($\text{s}$), stretch $L_{\mathrm{tot}}/(d/c)$ \\
+\bottomrule
+\end{tabularx}
+\normalsize
+
+% ============================================================
+% 1. INTRODUCTION
+% ============================================================
+\section{Introduction}
+Long-baseline space communications are governed by two distinct latency regimes: the irreducible relativistic propagation floor $d/c$, fixed by physical geometry and the vacuum speed of light $c = 299{,}792.458\text{ km/s}$, and the \emph{added latency} $L_{\mathrm{add}} = L_{\mathrm{tot}} - d/c$ introduced by networking protocols, retransmissions, medium refractive indices, queuing, and non-geodesic routing. At the mean Earth--Moon separation of $d = 384{,}400.0\text{ km}$, one-way light time is $d/c = 1.282220\text{ s}$ (ranging from $1.211838\text{ s}$ at perigee to $1.352602\text{ s}$ at apogee). While no physical signal can undercut $d/c$, conventional terrestrial-style protocols routinely multiply this latency by $3\times$ to $4\times$: a single 1-RTT session handshake adds $2d/c = 2.564441\text{ s}$, and a $20\%$ automatic repeat request (ARQ) retransmission rate adds another $0.512888\text{ s}$ even before buffering or relay-path stretch is counted.
+
+In this paper, \emph{zero-added-latency networking} is defined strictly as driving the non-negative overhead sum $L_{\mathrm{add}} \to 0$ (equivalently driving the stretch factor $S = L_{\mathrm{tot}}/(d/c) \to 1^+$). Achieving $S \approx 1$ on cislunar links requires eliminating session-establishment round trips (0-RTT via pre-shared cryptographic keys or pre-shared entangled pairs), replacing ARQ round trips with forward error correction (FEC) and physical-layer noise rejection, and using cut-through switching along direct vacuum optical/RF paths.
+
+The \emph{Figure-8 Throat Link} architecture introduced here originated from a practical electromagnetic intuition of the author: when two ignition spark-plug wires cross and pick up common-mode electromagnetic transients, introducing an additional half-twist reverses the induced loop polarity so that common-mode transients cancel rather than add. Generalized to an entanglement-assisted quantum link, placing the two particles of an entangled pair in counter-circulating lobes of a figure-8 topology acts as a first-order spatial gradiometer that cancels uniform common-mode phase noise while doubling the differential signal. Chaining multiple lobes with binomial gradiometer weights cancels linear spatial field gradients as well, while orthogonal ($90^\circ$) vertically offset crossings minimize mutual coupling at intermediate entanglement-swapping repeater nodes.
+
+To maintain strict scientific honesty, we state clearly that the Figure-8 Throat Link is a \emph{mathematical and software-simulated architectural model} implemented in the SpectreNet~v2 reference codebase (\texttt{spectrenet\_v2/geometry.py}), not a fabricated or experimentally demonstrated physical device. Our contributions are:
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.2em,topsep=0.3em]
+  \item A unified mathematical specification of the five-component Figure-8 Throat Link model, including teleportation phase-twist recovery, counter-circulating and higher-order gradiometer cancellation, crossing coupling suppression, phenomenological decoherence shielding, and a six-term added-latency budget.
+  \item A machine-checked formalization of 15 protocol, algebraic, gradiometer, and relativistic latency-bound invariants in pure-\texttt{Init} Lean~4 with zero \texttt{sorry} and standard axioms only.
+  \item Reproducible deterministic simulations and cislunar/terrestrial latency budgets quantifying fidelity tolerances, noise rejection, and overhead reduction relative to conventional baselines.
+\end{enumerate}
+
+% ============================================================
+% 2. BACKGROUND AND CONCEPTUAL MOTIVATION
+% ============================================================
+\section{Background and Conceptual Motivation}
+Four established domains underpin the Figure-8 Throat Link model, together with one high-energy theoretical analogy used strictly as conceptual motivation.
+
+\subsection{Quantum Teleportation and Repeater Chains}
+Bennett et al.~\cite{bennett1993} demonstrated that an unknown quantum state $|\psi_{\mathrm{in}}\rangle$ can be transferred between two parties sharing an Einstein--Podolsky--Rosen (EPR) pair by performing a joint Bell-state measurement at the sender, transmitting two classical bits encoding the outcome $m \in \{00,01,10,11\}$, and applying the corresponding Pauli recovery operation $\sigma_m \in \{I,X,Z,Y\}$ at the receiver. To span long distances where direct photon loss grows exponentially, Briegel et al.~\cite{briegel1998} introduced quantum repeaters that divide a link into segments, purify entangled pairs locally, and concatenate segments via entanglement swapping. In our topology, the central crossing of a figure-8 link models such an entanglement-swapping repeater node, allowing $k$ links to be chained into a repeater network.
+
+\subsection{Twisted-Pair Differential Rejection and Gradiometry}
+In electromagnetic compatibility (EMC) engineering, twisting a balanced conductor pair creates alternating loop polarities so that a spatially uniform interfering magnetic field induces equal and opposite electromotive forces in adjacent half-twists, cancelling net common-mode pickup~\cite{ott2009}. Residual pickup scales linearly with fractional loop-area imbalance $\varepsilon_A$. Extending this principle to spatially varying interference, superconducting quantum interference device (SQUID) magnetometry employs higher-order axial and planar gradiometers~\cite{vrba2001}: a first-order gradiometer with weights $(+1,-1)$ nulls uniform fields $B_0$, whereas a second-order gradiometer with weights $(+1,-2,+1)$ or four-lobe symmetric configuration $(+1,-1,-1,+1)$ nulls both $B_0$ and linear spatial gradients $g = \partial B/\partial x$.
+
+\subsection{Delay-Tolerant Networking in Cislunar Space}
+Standard Internet transport protocols assume sub-second round-trip times and continuous end-to-end connectivity. For cislunar and deep-space links, the IETF Bundle Protocol Version~7 (BPv7, RFC~9171)~\cite{rfc9171} defines a store-and-forward Delay-Tolerant Networking (DTN) overlay capable of surviving occultations and intermittent contacts. BPv7 solves disruption tolerance, but it does not by itself eliminate physical-layer retransmissions or session-setup latency when a direct line-of-sight channel is active. Zero-added-latency link design is therefore complementary to BPv7: it minimizes delivery latency toward $d/c$ during active contact windows while relying on DTN framing for custody transfer across outages.
+
+\subsection{ER=EPR and Traversable Wormholes (Conceptual Motivation Only)}
+Maldacena and Susskind~\cite{maldacena2013} conjectured a holographic correspondence ($\mathrm{ER}=\mathrm{EPR}$) associating entangled quantum systems with non-traversable Einstein--Rosen bridges. Gao, Jafferis, and Wall~\cite{gao2017} subsequently showed that coupling the two boundaries of an eternal AdS black hole via a double-trace deformation can render the wormhole traversable, yielding a gravitational dual of quantum teleportation. In this paper, the terms ``throat'' and ``nested throat sphere'' are adopted solely as conceptual motivation and naming for nested endpoint quantum-memory shielding. No physical wormhole, gravitational backreaction, or exotic stress-energy is assumed or claimed.
+
+% ============================================================
+% 3. THE FIGURE-8 THROAT LINK MODEL
+% ============================================================
+\section{The Figure-8 Throat Link Model}
+The Figure-8 Throat Link model (\texttt{Figure8ThroatLinkModel} in \texttt{spectrenet\_v2/geometry.py}) consists of five coupled mathematical components, illustrated in Fig.~\ref{fig:topology}(a).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.90\textwidth]{figures/fig1_topology_schematic.pdf}
+  \caption{(a) Conceptual topology of the Figure-8 Throat Link model: nested throat sphere endpoints (decoherence-shielded quantum memories), counter-circulating lobes ($+$ and $-$) rejecting common-mode noise $\delta_{\mathrm{cm}}$, central $90^\circ$ vertically offset crossing acting as an entanglement-swapping repeater with calibrated twist $2\phi$, and a direct line-of-sight classical 2-bit channel. (b) Normalized crossing mutual coupling $\kappa(\theta,\Delta z)$ vs.\ crossing angle $\theta$ for four vertical offsets $\Delta z/d_0$, reproduced from \texttt{crossing\_coupling()}.}
+  \label{fig:topology}
+\end{figure}
+
+\subsection{Component 1: Nested Throat Sphere Endpoints (Phenomenological Model)}
+Each link endpoint stores one half of a pre-shared entangled pair in a quantum memory modeled as $n \ge 0$ nested concentric decoherence-shielding layers (\texttt{NestedThroatSphere}). Each push-in layer has radius $r_i = r_0 \rho^i$ ($i=0,\dots,n$; default $r_0 = 1.0\text{ m}$, $\rho = 0.618$) and is assumed phenomenologically to multiply coherence time by a factor $M \ge 1$:
+\begin{equation}
+  T_{\mathrm{coh}}(n) = T_0 M^n, \qquad P_{\mathrm{surv}}(t_{\mathrm{hold}}) = \exp\!\left(-\frac{\max(0, t_{\mathrm{hold}})}{T_{\mathrm{coh}}(n)}\right),
+  \label{eq:throat_coh}
+\end{equation}
+with reference parameters $T_0 = 0.05\text{ s}$ and $M = 2.5$. Equation~\eqref{eq:throat_coh} is explicitly a phenomenological scaling law rather than a first-principles microscopic decoherence derivation; its engineering limits are examined in Section~8.
+
+\subsection{Component 2: Counter-Circulating Figure-8 Lobes}
+The link geometry is parameterized by a twisted lemniscate of Gerono of semi-axis $a = d/2$ and twist angle $\phi$:
+\begin{equation}
+  \mathbf{r}(t) = \bigl(a\cos t,\; a\sin t\cos t\cos(\phi\sin t),\; a\sin t\cos t\sin(\phi\sin t)\bigr), \qquad t \in [0, 2\pi].
+  \label{eq:lemniscate}
+\end{equation}
+The two lobes ($x > 0$ and $x < 0$) circulate with opposite orientations ($+$ and $-$). For a differential signal $s$ and uniform common-mode phase perturbation $\delta_{\mathrm{cm}}$ experienced across both lobes, the lobe readouts are
+\begin{equation}
+  L_+ = +s + \delta_{\mathrm{cm}}, \qquad L_- = -s + \delta_{\mathrm{cm}}, \qquad L_{\mathrm{comb}} = L_+ - L_- = 2s.
+  \label{eq:counter_circ}
+\end{equation}
+Common-mode phase noise cancels identically while the differential signal doubles (a $+6\text{ dB}$ differential amplitude gain relative to a single lobe).
+
+\subsection{Component 3: Entanglement-Swapping Crossing Repeater}
+The self-intersection at the origin ($x=0$) models an entanglement-swapping repeater node; concatenating $k$ figure-8 links yields a $k$-hop repeater chain. To suppress parasitic crosstalk between the crossing paths, the two arms cross at angle $\theta$ with vertical separation $\Delta z$ relative to a characteristic coupling length $d_0 > 0$. Normalized mutual coupling is modeled as
+\begin{equation}
+  \kappa(\theta, \Delta z) = \frac{|\cos\theta|}{1 + (\Delta z / d_0)^2}.
+  \label{eq:coupling}
+\end{equation}
+As shown in Fig.~\ref{fig:topology}(b), orthogonal crossing ($\theta = 90^\circ$) yields an exact null $\kappa(90^\circ, \Delta z) = 0$, while vertical offset $\Delta z > 0$ suppresses residual coupling quadratically whenever mechanical or pointing tolerances perturb $\theta$ away from $90^\circ$.
+
+\subsection{Component 4: Twist Phase Dial and Teleportation Law}
+The geometric twist $\phi$ imparts a calibrated relative phase $2\phi$ to the entangled pair via $R_z(2\phi) = \mathrm{diag}(e^{-i\phi}, e^{+i\phi})$. Combined with the sender's Bell-state measurement outcome $m \in \{00,01,10,11\}$ (corresponding to $\sigma_m \in \{I,X,Z,Y\}$), the pre-correction receiver state is
+\begin{equation}
+  |\psi_{\mathrm{out}}\rangle = \sigma_m R_z(2\phi) |\psi_{\mathrm{in}}\rangle.
+  \label{eq:teleport_law}
+\end{equation}
+Upon receiving the two classical Bell-measurement bits over the direct line-of-sight channel, the receiver applies $\sigma_m^\dagger = \sigma_m$ followed by $R_z(-2\hat{\phi})$, where $\hat{\phi} = \phi + \varepsilon$ is the receiver's twist estimate:
+\begin{equation}
+  |\psi_{\mathrm{rec}}\rangle = R_z(-2\hat{\phi})\sigma_m^\dagger |\psi_{\mathrm{out}}\rangle = R_z(-2\varepsilon)|\psi_{\mathrm{in}}\rangle.
+  \label{eq:teleport_rec}
+\end{equation}
+When $\varepsilon = 0$, $|\psi_{\mathrm{rec}}\rangle = |\psi_{\mathrm{in}}\rangle$ exactly.
+
+\subsection{Component 5: Six-Term Added-Latency Metric}
+For a link of direct Euclidean distance $d$, effective path length $d_{\mathrm{eff}} \ge d$, and medium propagation speed $v = \beta c$ ($\beta \in (0, 1]$), total one-way latency is decomposed into the relativistic floor $d/c$ plus six non-negative overhead terms:
+\begin{equation}
+  L_{\mathrm{tot}} = \frac{d}{c} + L_{\mathrm{add}}, \qquad L_{\mathrm{add}} = t_h + t_r + t_q + t_p + t_m + t_s, \qquad S = \frac{L_{\mathrm{tot}}}{d/c},
+  \label{eq:latency_decomp}
+\end{equation}
+where $t_h \ge 0$ is session handshake latency, $t_r \ge 0$ is expected ARQ retransmission delay, $t_q \ge 0$ is switching/queuing delay at crossings, $t_p \ge 0$ is local processing (Bell measurement, framing, and $R_z(-2\hat{\phi})$ correction), and the physical medium and path-stretch penalties are
+\begin{equation}
+  t_m = d\!\left(\frac{1}{\beta c} - \frac{1}{c}\right) \ge 0, \qquad t_s = \frac{\max(0, d_{\mathrm{eff}} - d)}{\beta c} \ge 0.
+  \label{eq:tm_ts}
+\end{equation}
+Because every term in $L_{\mathrm{add}}$ is non-negative, $L_{\mathrm{tot}} \ge d/c$ holds unconditionally, and $L_{\mathrm{add}} = 0$ if and only if all six overhead terms vanish simultaneously.
+
+% ============================================================
+% 4. MATHEMATICAL ANALYSIS
+% ============================================================
+\section{Mathematical Analysis}
+
+\subsection{Teleportation Fidelity Under Twist Calibration Error}
+\begin{proposition}[Fidelity Sensitivity]
+For an equatorial input state $|\psi_{\mathrm{in}}\rangle = |+\rangle = \frac{1}{\sqrt{2}}(|0\rangle + |1\rangle)$ subject to twist calibration error $\varepsilon = \hat{\phi} - \phi$, the pure-state teleportation fidelity after recovery~\eqref{eq:teleport_rec} is
+\begin{equation}
+  F(\varepsilon) = |\langle + | R_z(-2\varepsilon) | + \rangle|^2 = \left|\frac{e^{+i\varepsilon} + e^{-i\varepsilon}}{2}\right|^2 = \cos^2(\varepsilon).
+  \label{eq:fidelity_cos2}
+\end{equation}
+\end{proposition}
+Expanding around $\varepsilon = 0$ gives $F(\varepsilon) = 1 - \varepsilon^2 + \mathcal{O}(\varepsilon^4)$. Maintaining $F \ge 0.99$ therefore requires $|\varepsilon| \le \arccos(\sqrt{0.99}) \approx 0.10017\text{ rad}$ ($\approx 5.74^\circ$), while $F \ge 0.999$ requires $|\varepsilon| \le 0.0316\text{ rad}$ ($\approx 1.81^\circ$). At $\varepsilon = \pi/4$, fidelity drops to $0.50$, and at $\varepsilon = \pi/2$, the recovered state is orthogonal ($|-\rangle$, $F=0$). Because $\sigma_m$ is Hermitian and involutory ($\sigma_m^2 = I$), Eq.~\eqref{eq:fidelity_cos2} holds identically for all four Bell-measurement outcomes $m \in \{I,X,Z,Y\}$.
+
+\subsection{Lobe-Area Imbalance and Higher-Order Gradiometer Chains}
+In a physical realization of a two-lobe figure-8, slight geometric asymmetry introduces a fractional area imbalance $\varepsilon_A = (A_+ - A_-)/A_0$, leaving a first-order residual pickup in a uniform field $B_0$:
+\begin{equation}
+  \Phi_{\mathrm{imb}} = \varepsilon_A B_0.
+  \label{eq:imbalance}
+\end{equation}
+Trimming lobe areas drives $\varepsilon_A \to 0$. Now consider an $N$-lobe linear chain at positions $x_i = x_0 + i\Delta x$ ($i=0,\dots,N-1$) with signed loop weights $w_i$ immersed in a spatially varying field $B(x) = B_0 + g x$:
+\begin{equation}
+  \Phi_{\mathrm{res}} = \sum_{i=0}^{N-1} w_i \bigl(B_0 + g(x_0 + i\Delta x)\bigr)
+  = (B_0 + g x_0)\sum_{i=0}^{N-1} w_i \;+\; g\Delta x \sum_{i=0}^{N-1} i\, w_i.
+  \label{eq:chain_pickup}
+\end{equation}
+Equation~\eqref{eq:chain_pickup} yields two immediate algebraic design rules:
+\begin{itemize}[leftmargin=1.6em,itemsep=0.15em,topsep=0.25em]
+  \item \textbf{Uniform-field rejection (1st-order):} Any alternating chain $w_i = (-1)^i$ with even $N = 2k$ satisfies $\sum w_i = 0$, cancelling $B_0$ identically. However, $\sum i(-1)^i = -k \neq 0$, so an alternating $2k$-lobe chain retains a linear-gradient residual $|\Phi_{\mathrm{res}}| = k|g|\Delta x$ (growing with $k$).
+  \item \textbf{Uniform + linear-gradient rejection (2nd-order):} Choosing binomial weights $\mathbf{w} = (+1,-2,+1)$ ($N=3$) or symmetric four-lobe weights $\mathbf{w} = (+1,-1,-1,+1)$ ($N=4$) satisfies \emph{both} $\sum w_i = 0$ and $\sum i w_i = 0$, cancelling both $B_0$ and $g$ identically ($\Phi_{\mathrm{res}} = 0$).
+\end{itemize}
+More generally, a $p$-th order binomial chain cancels polynomial field variations up to degree $p-1$, at the cost of increased total path length and repeater complexity.
+
+\subsection{Crossing Coupling Sensitivity Near Orthogonality}
+Near $\theta = 90^\circ$ with small angular error $\delta\theta = 90^\circ - \theta$ (in radians), Eq.~\eqref{eq:coupling} expands as $\kappa(\frac{\pi}{2} - \delta\theta, \Delta z) \approx |\delta\theta| / (1 + (\Delta z/d_0)^2)$. Thus, a vertical offset of $\Delta z = 2 d_0$ provides an additional $5\times$ ($14\text{ dB}$) suppression factor on top of angular orthogonality, relaxing mechanical alignment tolerances at repeater crossings.
+
+% ============================================================
+% 5. FORMAL VERIFICATION IN LEAN 4
+% ============================================================
+\section{Formal Verification in Lean 4}
+To eliminate algebraic regressions and enforce strict protocol invariants, 15 core properties of the SpectreNet~v2 protocol and Figure-8 Throat Link model are formalized in \texttt{lean/SpectreNetV2Protocol.lean} using pure-\texttt{Init} Lean~4 (no Mathlib dependency, zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}). The specification was originally verified remotely under Lean~4.37.1 and was independently re-verified locally during the preparation of this paper under Lean~4.36.0 (exit code~0). Every theorem's axiom footprint was audited via \texttt{\#print axioms} and confirmed to lie strictly within the standard Lean foundation $\{\texttt{propext},\,\texttt{Classical.choice},\,\texttt{Quot.sound}\}$. Table~\ref{tab:lean} summarizes all 15 theorems; the complete verified source is provided in Appendix~\ref{app:lean}.
+
+\begin{table}[t]
+  \centering
+  \caption{Summary of the 15 machine-checked Lean~4 theorems in \texttt{SpectreNetV2Protocol.lean} (0 \texttt{sorry}; verified locally on Lean~4.36.0 and remotely on Lean~4.37.1).}
+  \label{tab:lean}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}l l X l@{}}
+    \toprule
+    \textbf{Subsystem} & \textbf{Theorem Name} & \textbf{Formalized Invariant} & \textbf{Axioms} \\
+    \midrule
+    Verifier Gate & \texttt{sorry\_never\_accepted} & Receipt with $\texttt{sorryCount} > 0$ leaves state unchanged & \texttt{P, C, Q} \\
+    Verifier Gate & \texttt{disallowed\_axiom\_never\_accepted} & Any non-standard axiom blocks claim acceptance & \texttt{P, C, Q} \\
+    Verifier Gate & \texttt{falsified\_claim\_not\_accepted} & Counterexample-falsified claim is never accepted & \texttt{P, C, Q} \\
+    Verifier Gate & \texttt{accepted\_implies\_verified} & New acceptance implies valid receipt and unfalsified & \texttt{P, C, Q} \\
+    \midrule
+    Sequencing & \texttt{seq\_monotone} & $\texttt{lastSeq}$ is monotonically non-decreasing & \texttt{P, Q} \\
+    Sequencing & \texttt{fresh\_seq\_strictly\_increases} & Fresh sequence number strictly advances $\texttt{lastSeq}$ & \texttt{P} \\
+    Sequencing & \texttt{replay\_idempotent} & Replayed/stale sequence ($\text{seq} \le \texttt{lastSeq}$) is a no-op & \texttt{P, Q} \\
+    \midrule
+    Fig-8 Algebra & \texttt{twist\_correction\_identity} & $(\theta + 2\phi) - 2\phi = \theta$ ($\forall\theta,\phi\in\mathbb{Z}$) & \texttt{P, Q} \\
+    Fig-8 Algebra & \texttt{pauli\_involution} & $\sigma_m(\sigma_m(v)) = v$ for all $m \in \{I,X,Y,Z\}$ & \texttt{P} \\
+    Fig-8 Algebra & \texttt{counter\_circulating\_cancels\_noise} & $(s+\delta) - (-s+\delta) = 2s$ & \texttt{P, Q} \\
+    \midrule
+    Latency Bound & \texttt{total\_latency\_ge\_light\_time} & $d/c \le L_{\mathrm{tot}}$ (light-time lower bound) & \texttt{P, Q} \\
+    Latency Bound & \texttt{added\_latency\_zero\_iff} & $L_{\mathrm{add}} = 0 \iff h=r=q=p=m=s=0$ & \texttt{P, C, Q} \\
+    Latency Bound & \texttt{total\_equals\_light\_time\_iff} & $L_{\mathrm{tot}} = d/c \iff h=r=q=p=m=s=0$ & \texttt{P, C, Q} \\
+    \midrule
+    Gradiometer & \texttt{alternating\_even\_lobes\_cancel\_uniform} & $2k$-lobe alternating chain cancels uniform $B_0$ & \texttt{P, Q} \\
+    Gradiometer & \texttt{second\_order\_gradiometer\_cancels\_linear} & $(+1,-2,+1)$ weights cancel uniform $B_0$ and gradient $g$ & \texttt{P, Q} \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.2em}
+  \parbox{\textwidth}{\scriptsize\color{slate}\textit{Axiom key:} \texttt{P} = \texttt{propext}, \texttt{C} = \texttt{Classical.choice}, \texttt{Q} = \texttt{Quot.sound}. No \texttt{sorryAx} or custom axioms appear.}
+\end{table}
+
+% ============================================================
+% 6. DETERMINISTIC SIMULATION RESULTS
+% ============================================================
+\section{Deterministic Simulation Results}
+All quantitative results below can be reproduced by running the standalone geometry tests in \texttt{model/test\_geometry.py} and \texttt{simulate\_figure8\_throat\_link()} in \texttt{model/geometry.py}.
+
+\subsection{Fidelity vs.\ Twist Error and Phenomenological Throat Shielding}
+Figure~\ref{fig:fidelity}(a) compares the simulated teleportation fidelity from \texttt{apply\_teleport\_law()} (with $|+\rangle$, true twist $\phi = 0.73\text{ rad}$, and Bell outcome $\sigma_m = Y$) against the analytic law $\cos^2(\varepsilon)$ across seven calibration errors $\varepsilon \in \{0,\allowbreak\, 0.05,\allowbreak\, 0.10,\allowbreak\, 0.25,\allowbreak\, 0.50,\allowbreak\, \pi/4,\allowbreak\, \pi/2\}\text{ rad}$. Numerical agreement is exact to machine precision: simulated fidelities are $1.000000$, $0.997502$, $0.990033$, $0.938791$, $0.770151$, $0.500000$, and $2.47\times 10^{-32}$, respectively, with maximum absolute discrepancy $|\Delta F| = 4.44\times 10^{-16}$ at $\varepsilon = 0.10\text{ rad}$.
+
+Figure~\ref{fig:fidelity}(b) plots the phenomenological nested throat sphere model~\eqref{eq:throat_coh} ($T_0 = 0.05\text{ s}$, $M = 2.5$) evaluated at the Earth--Moon hold time $t_{\mathrm{hold}} = 1.282220\text{ s}$. With $n=0$ layers, $T_{\mathrm{coh}} = 0.050\text{ s}$ and survival probability is negligible ($7.29\times 10^{-12}$). Increasing $n$ to $4$ crosses the cislunar light-time threshold ($T_{\mathrm{coh}} = 1.953125\text{ s}$, $P_{\mathrm{surv}} = 0.518665$); at $n=5$, $T_{\mathrm{coh}} = 4.882812\text{ s}$ ($P_{\mathrm{surv}} = 0.769050$); and at $n=6$, $T_{\mathrm{coh}} = 12.207031\text{ s}$ ($P_{\mathrm{surv}} = 0.900289$).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.89\textwidth]{figures/fig2_fidelity_and_coherence.pdf}
+  \caption{(a) Simulated teleportation fidelity vs.\ twist calibration error $\varepsilon = \hat{\phi}-\phi$ overlaid on $F(\varepsilon)=\cos^2(\varepsilon)$ ($\max|\Delta F| = 4.44\times 10^{-16}$). (b) Phenomenological nested throat sphere coherence time $T_{\mathrm{coh}}(n) = T_0 M^n$ ($T_0 = 0.05\text{ s}, M = 2.5$) and Earth--Moon survival probability $P_{\mathrm{surv}}(1.282220\text{ s})$ vs.\ layer count $n$.}
+  \label{fig:fidelity}
+\end{figure}
+
+\subsection{Uniform and Linear-Gradient Noise Cancellation}
+Figure~\ref{fig:gradiometer}(a) reproduces \texttt{alternating\_lobe\_chain\_pickup()} for $B_0 = 7.5$, linear gradient $g = 1.3$, and $\Delta x = 1.0$. A single lobe $(+1)$ picks up $|\Phi_{\mathrm{res}}| = 7.5$ in both uniform and gradient fields (since $x_0=0$). The two-lobe figure-8 $(+1,-1)$ nulls $B_0$ identically to $0.0$ but retains a gradient residual of $1.3$; the four-lobe alternating chain $(+1,-1,+1,-1)$ likewise nulls $B_0$ identically while accumulating a gradient residual of $2.6$. By contrast, both the 3-lobe second-order gradiometer $(+1,-2,+1)$ and the 4-lobe symmetric gradiometer $(+1,-1,-1,+1)$ cancel \emph{both} uniform and linear-gradient pickup identically to $0.0$.
+
+Figure~\ref{fig:gradiometer}(b) contrasts counter-circulating and co-circulating readouts for differential signal $s = 0.5$ across $\delta_{\mathrm{cm}} \in \{-2.5,\allowbreak\, -0.42,\allowbreak\, 0.0,\allowbreak\, 0.15,\allowbreak\, 1.37\}$. While the co-circulating readout ($2s + 2\delta_{\mathrm{cm}}$) swings from $-4.00$ to $+3.74$, the balanced counter-circulating readout holds constant at $2s = 1.000000$ with $0.0$ residual error. Introducing a $5\%$ lobe-area imbalance ($\varepsilon_A = 0.05$) leaks a linear slope of $0.05\,\delta_{\mathrm{cm}}$ (dotted line), illustrating the importance of geometric balance trimming.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.89\textwidth]{figures/fig3_gradiometer_cancellation.pdf}
+  \caption{(a) Residual pickup magnitude $|\Phi_{\mathrm{res}}|$ for five lobe-chain configurations under uniform field ($B_0 = 7.5$) and uniform plus linear gradient ($g = 1.3, \Delta x = 1.0$), reproduced from \texttt{alternating\_lobe\_chain\_pickup()}. (b) Common-mode noise rejection for counter-circulating vs.\ co-circulating readouts ($s = 0.5$) and sensitivity to $5\%$ lobe-area imbalance ($\varepsilon_A = 0.05$).}
+  \label{fig:gradiometer}
+\end{figure}
+
+% ============================================================
+% 7. LATENCY BUDGET
+% ============================================================
+\section{Cislunar and Terrestrial Latency Budgets}
+Table~\ref{tab:latency} presents the complete six-term latency decomposition reproduced from \texttt{standard\_latency\_budgets()}, augmented with a vacuum conventional baseline evaluated using the same \texttt{LatencyBudget} class to separate protocol overhead from medium overhead. Figure~\ref{fig:latency} visualizes the three Earth--Moon profiles alongside the $200\ \mu\text{s}$ model overhead breakdown.
+
+\begin{table}[t]
+  \centering
+  \caption{Reproduced six-term one-way latency budgets (\texttt{model/geometry.py}).}
+  \label{tab:latency}
+  \scriptsize
+  \setlength{\tabcolsep}{3.6pt}
+  \begin{tabularx}{\textwidth}{@{}X r r r r r r r r r r@{}}
+    \toprule
+    \textbf{Link Profile} & \textbf{$d$ (km)} & \textbf{$d/c$ (s)} & \textbf{$t_h$ (s)} & \textbf{$t_r$ (s)} & \textbf{$t_q$ (s)} & \textbf{$t_p$ (s)} & \textbf{$t_m$ (s)} & \textbf{$t_s$ (s)} & \textbf{$L_{\mathrm{add}}$ (s)} & \textbf{$L_{\mathrm{tot}}$ (s) [$S$]} \\
+    \midrule
+    Local 1\,m Link (v2) & $0.001$ & $3.34\text{e-}9$ & $0$ & $0$ & $5.0\text{e-}6$ & $3.5\text{e-}5$ & $1.0\text{e-}11$ & $0$ & $4.00\text{e-}5$ & $4.00\text{e-}5$ [$11993\times$] \\
+    LAN 10\,m Optical (v2) & $0.010$ & $3.34\text{e-}8$ & $0$ & $0$ & $1.0\text{e-}5$ & $5.0\text{e-}5$ & $1.0\text{e-}10$ & $0$ & $6.00\text{e-}5$ & $6.00\text{e-}5$ [$1800\times$] \\
+    \midrule
+    E--M Conv.\ (Silica-eq.) & $384{,}400$ & $1.282220$ & $2.564441$ & $0.512888$ & $0.025000$ & $0.005000$ & $0.603398$ & $0.094281$ & $3.805008$ & $5.087228$ [$3.968\times$] \\
+    E--M Conv.\ (Vacuum) & $384{,}400$ & $1.282220$ & $2.564441$ & $0.512888$ & $0.025000$ & $0.005000$ & $0.000000$ & $0.000000$ & $3.107329$ & $4.389549$ [$3.423\times$] \\
+    \textbf{E--M Fig-8 Model} & $\mathbf{384{,}400}$ & $\mathbf{1.282220}$ & $\mathbf{0.000000}$ & $\mathbf{0.000000}$ & $\mathbf{0.000050}$ & $\mathbf{0.000150}$ & $\mathbf{0.000000}$ & $\mathbf{0.000000}$ & $\mathbf{0.000200}$ & $\mathbf{1.282420}$ [$\mathbf{1.000156\times}$] \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.2em}
+  \parbox{\textwidth}{\scriptsize\color{slate}\textit{Notes:} Silica-equivalent baseline uses $\beta = 0.68$, $d_{\mathrm{eff}} = 1.05d = 403{,}620\text{ km}$, 1-RTT handshake ($2d/c$), and $20\%$ expected ARQ ($0.20\times 2d/c$). Vacuum conventional baseline sets $\beta = 1.0$ and $d_{\mathrm{eff}} = d$ to isolate protocol overhead. Earth--Moon orbital variation shifts $d/c$ from $1.211838\text{ s}$ (perigee, $363{,}300\text{ km}$) to $1.352602\text{ s}$ (apogee, $405{,}500\text{ km}$).}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.89\textwidth]{figures/fig4_latency_budget.pdf}
+  \caption{(a) Stacked one-way Earth--Moon latency decomposition comparing conventional silica-equivalent, conventional vacuum, and Figure-8 Throat Link model budgets against the light-time floor $d/c = 1.282220\text{ s}$. (b) Expanded view of the model's $200\ \mu\text{s}$ ($0.200\text{ ms}$) added latency ($50\ \mu\text{s}$ crossing cut-through + $150\ \mu\text{s}$ local processing).}
+  \label{fig:latency}
+\end{figure}
+
+Two engineering conclusions follow directly from Table~\ref{tab:latency}:
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.2em,topsep=0.3em]
+  \item \textbf{Protocol round trips dominate cislunar overhead.} Even over a vacuum line-of-sight channel ($t_m = t_s = 0$), a single 1-RTT handshake ($2.564441\text{ s}$) and $20\%$ ARQ ($0.512888\text{ s}$) contribute $3.077329\text{ s}$---accounting for $99.0\%$ of the vacuum conventional added latency ($3.107329\text{ s}$) and $80.9\%$ of the silica-equivalent added latency ($3.805008\text{ s}$). Eliminating $t_h$ and $t_r$ via pre-shared entanglement/keys and FEC + noise cancellation therefore yields the single largest latency reduction.
+  \item \textbf{Short-range vs.\ cislunar stretch behavior.} On 1\,m local and 10\,m LAN links, $40\text{--}60\ \mu\text{s}$ of fixed local processing dominates $d/c$ ($3.3\text{--}33\text{ ns}$), producing large stretch factors ($1800\times\text{--}11993\times$) despite sub-millisecond total latency. At cislunar distance, the same sub-millisecond local processing ($200\ \mu\text{s}$) is negligible compared to $d/c = 1.282220\text{ s}$, driving stretch to $S = 1.000156$.
+\end{enumerate}
+
+% ============================================================
+% 8. LIMITATIONS AND PHYSICAL HONESTY
+% ============================================================
+\section{Limitations and Physical Honesty}
+A rigorous technical evaluation requires separating verified mathematical invariants from unvalidated physical assumptions:
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.22em,topsep=0.3em]
+  \item \textbf{Model, not a demonstrated device.} No physical nested throat sphere, cislunar entanglement-swapping figure-8 link, or twist-calibrated optical repeater has been built or tested. The results herein establish internal mathematical consistency, formal soundness of the discrete invariants, and deterministic simulation reproducibility.
+  \item \textbf{Phenomenological decoherence scaling.} The nested shielding law $T_{\mathrm{coh}}(n) = T_0 M^n$ is a simplified phenomenological parameterization. Real cryogenic, magnetic, and vacuum-shielded quantum memories exhibit diminishing returns, thermal-load constraints, and optical coupling losses per layer that are not yet modeled microscopically.
+  \item \textbf{Background entanglement-supply cost.} Achieving $t_h = 0$ (0-RTT) assumes that purified entangled pairs are pre-distributed and held in endpoint memories prior to message arrival. Over $384{,}400\text{ km}$, free-space diffraction loss, background solar photons, and entanglement-purification round trips impose substantial background power and throughput overhead even when hidden off the message's critical latency path.
+  \item \textbf{Higher-order and non-stationary noise.} Balanced figure-8 lobes cancel uniform fields; second-order $(+1,-2,+1)$ and $(+1,-1,-1,+1)$ chains cancel uniform and linear-gradient fields. Quadratic gradients, localized electromagnetic transients, and time-varying mechanical vibrations that violate quasi-static symmetry require higher-order chains or active closed-loop compensation.
+  \item \textbf{Conceptual status of ER=EPR.} Citations to $\mathrm{ER}=\mathrm{EPR}$~\cite{maldacena2013} and traversable wormholes~\cite{gao2017} are conceptual motivation only and do not imply spacetime engineering.
+\end{enumerate}
+
+% ============================================================
+% 9. FUTURE WORK
+% ============================================================
+\section{Future Work}
+Three concrete engineering directions bridge this model toward experimental validation and operational space-network integration:
+\begin{itemize}[leftmargin=1.6em,itemsep=0.22em,topsep=0.3em]
+  \item \textbf{Active gradient phase compensation:} Co-propagating a classical pilot reference tone alongside the quantum lobes enables continuous phase-error estimation $\hat{\varepsilon}(t)$. Driving per-lobe electro-optic phase modulators (EOMs) within a closed-loop feedback lock can suppress residual twist drift $\varepsilon$, compensate non-uniform spatial gradients beyond second order, and hold $|\varepsilon| \ll 0.10\text{ rad}$ ($F > 0.99$) under dynamic orbital Doppler and thermal shifts.
+  \item \textbf{DTN / Bundle Protocol v7 interoperability:} Designing a convergence-layer adapter (CLA) that maps RFC~9171~\cite{rfc9171} bundles onto pre-shared-key / pre-shared-entanglement 0-RTT FEC frames would allow cislunar nodes to achieve near-$d/c$ delivery during direct line-of-sight windows while seamlessly falling back to BPv7 store-and-forward custody during lunar occultations.
+  \item \textbf{Benchtop optical and fiber experimental tests:} Before any space-segment work, the core noise-cancellation and crossing-isolation laws can be tested on a laboratory optical table using fiber-optic Sagnac/figure-8 interferometers: (i) measuring common-mode phase-noise rejection vs.\ lobe-length imbalance $\varepsilon_A$, (ii) validating $(+1,-2,+1)$ linear-gradient rejection under controlled thermal or magnetic field gradients, and (iii) measuring optical/RF crosstalk vs.\ crossing angle $\theta$ and vertical offset $\Delta z$.
+\end{itemize}
+
+% ============================================================
+% 10. CONCLUSION
+% ============================================================
+\section{Conclusion}
+The Figure-8 Throat Link model formalizes an intuitive electromagnetic noise-cancellation insight---counter-circulating lobes derived from crossed-wire transient cancellation---within an entanglement-assisted, zero-added-latency cislunar network architecture. By decomposing end-to-end latency into the irreducible relativistic floor $d/c$ and six non-negative overhead terms, we showed that eliminating protocol round trips ($t_h, t_r$) reduces Earth--Moon one-way latency from $5.087228\text{ s}$ (silica-equivalent reference) or $4.389549\text{ s}$ (vacuum conventional reference) to $1.282420\text{ s}$ with added latency $L_{\mathrm{add}} = 0.200\text{ ms}$ and stretch $1.000156\times$, strictly obeying $L_{\mathrm{tot}} \ge d/c = 1.282220\text{ s}$. Fifteen core protocol, algebraic, gradiometer, and latency-bound invariants are machine-checked in Lean~4 with zero \texttt{sorry}, and all quantitative curves are deterministically reproduced from the reference codebase. While physical hardware realization remains future work, the model provides a rigorous, honest blueprint for benchtop interferometric testing and DTN-compatible cislunar link engineering.
+
+\vspace{0.6em}
+\noindent{\small\bfseries\color{nasablue} ACKNOWLEDGEMENTS}\\[0.2em]
+{\small The Figure-8 Throat Link concept, counter-circulating noise-cancellation insight, and SpectreNet~v2 architecture were originated by John Robitaille (Dark Horse). Automated software tooling was used to assist with numerical simulation execution, Lean~4 proof checking, figure rendering, and manuscript typesetting.}
+
+% ============================================================
+% REFERENCES (VERIFIED REAL CITATIONS ONLY)
+% ============================================================
+\begin{thebibliography}{9}
+\footnotesize
+\setlength{\itemsep}{0.25em}
+
+\bibitem{bennett1993}
+C.~H. Bennett, G.~Brassard, C.~Cr\'epeau, R.~Jozsa, A.~Peres, and W.~K. Wootters,
+``Teleporting an unknown quantum state via dual classical and Einstein-Podolsky-Rosen channels,''
+\textit{Physical Review Letters}, vol.~70, no.~13, pp.~1895--1899, Mar. 1993.
+DOI: \href{https://doi.org/10.1103/PhysRevLett.70.1895}{10.1103/PhysRevLett.70.1895}.
+
+\bibitem{briegel1998}
+H.-J. Briegel, W.~D\"ur, J.~I. Cirac, and P.~Zoller,
+``Quantum repeaters: The role of imperfect local operations in quantum communication,''
+\textit{Physical Review Letters}, vol.~81, no.~26, pp.~5932--5935, Dec. 1998.
+DOI: \href{https://doi.org/10.1103/PhysRevLett.81.5932}{10.1103/PhysRevLett.81.5932}.
+
+\bibitem{ott2009}
+H.~W. Ott,
+\textit{Electromagnetic Compatibility Engineering},
+Hoboken, NJ: John Wiley \& Sons, 2009. ISBN: 978-0-470-18930-6.
+DOI: \href{https://doi.org/10.1002/9780470508510}{10.1002/9780470508510}.
+
+\bibitem{vrba2001}
+J.~Vrba and S.~E. Robinson,
+``Signal processing in magnetoencephalography,''
+\textit{Methods}, vol.~25, no.~2, pp.~249--271, Oct. 2001.
+
+\bibitem{rfc9171}
+S.~Burleigh, K.~Fall, and E.~Birrane, III,
+``Bundle Protocol Version 7,''
+Internet Engineering Task Force (IETF), RFC~9171, Standards Track, Jan. 2022.
+DOI: \href{https://doi.org/10.17487/RFC9171}{10.17487/RFC9171}.
+
+\bibitem{maldacena2013}
+J.~Maldacena and L.~Susskind,
+``Cool horizons for entangled black holes,''
+\textit{Fortschritte der Physik}, vol.~61, no.~9, pp.~781--811, Sep. 2013
+(arXiv:1306.0533 [hep-th]).
+DOI: \href{https://doi.org/10.1002/prop.201300020}{10.1002/prop.201300020}.
+
+\bibitem{gao2017}
+P.~Gao, D.~L. Jafferis, and A.~C. Wall,
+``Traversable wormholes via a double trace deformation,''
+\textit{Journal of High Energy Physics}, vol.~2017, no.~12, art.~151, Dec. 2017
+(arXiv:1608.05687 [hep-th]).
+DOI: \href{https://doi.org/10.1007/JHEP12(2017)151}{10.1007/JHEP12(2017)151}.
+
+\end{thebibliography}
+
+% ============================================================
+% APPENDIX A: LEAN 4 FORMALIZATION
+% ============================================================
+\vspace{0.6em}
+\appendix
+\section{Machine-Checked Lean 4 Formalization (\texttt{SpectreNetV2Protocol.lean})}
+\label{app:lean}
+\noindent{\small The listing below is the exact pure-\texttt{Init} Lean~4 source file \texttt{lean/SpectreNetV2Protocol.lean} (257 lines, 15 theorems, 0 \texttt{sorry}, verified under Lean~4.37.1 and Lean~4.36.0 with all axioms within $\{\texttt{propext},\allowbreak\,\texttt{Classical.choice},\allowbreak\,\texttt{Quot.sound}\}$).}
+\vspace{0.3em}
+
+\begin{multicols}{2}
+\lstinputlisting{../lean/SpectreNetV2Protocol.lean}
+\end{multicols}
+
+\end{document}
